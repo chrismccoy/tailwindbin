@@ -1,8 +1,5 @@
 module.exports = {
-  content: [
-    "./views/**/*.ejs",
-    "./public/js/**/*.js",
-  ],
+  content: ["./views/**/*.ejs", "./public/js/**/*.js"],
   theme: {
     extend: {
       colors: {

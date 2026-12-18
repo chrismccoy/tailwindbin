@@ -8,7 +8,6 @@ const MAX_KEY_ATTEMPTS = 5;
 
 const PASTES_PER_PAGE = 20;
 
-
 const findByKey = async (key) => {
   const row = await repo.findByKey(key);
   if (!row) throw new NotFoundError("Paste not found");
@@ -36,7 +35,7 @@ const createPaste = async (rawContent) => {
 
   if (Buffer.byteLength(content, "utf8") > MAX_CONTENT_BYTES) {
     throw new ValidationError(
-      `Content exceeds maximum size of ${MAX_CONTENT_BYTES / 1000} KB`
+      `Content exceeds maximum size of ${MAX_CONTENT_BYTES / 1000} KB`,
     );
   }
 
@@ -58,7 +57,7 @@ const createPaste = async (rawContent) => {
   }
 
   throw new Error(
-    `Failed to generate unique key after ${MAX_KEY_ATTEMPTS} attempts: ${lastError?.message}`
+    `Failed to generate unique key after ${MAX_KEY_ATTEMPTS} attempts: ${lastError?.message}`,
   );
 };
 
@@ -83,4 +82,11 @@ const deletePaste = (id) => repo.deleteById(id);
 
 const deleteAll = () => repo.deleteAll();
 
-module.exports = { findByKey, createPaste, deleteExpired, listPastes, deletePaste, deleteAll };
+module.exports = {
+  findByKey,
+  createPaste,
+  deleteExpired,
+  listPastes,
+  deletePaste,
+  deleteAll,
+};

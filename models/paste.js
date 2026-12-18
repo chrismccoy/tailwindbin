@@ -23,7 +23,8 @@ class Paste {
     if (s < 60) return plural(Math.round(s), "second");
     if (s < 3600) return plural(Math.round(s / 60), "minute");
     if (s < DAY_IN_SECONDS) return plural(Math.round(s / 3600), "hour");
-    if (s < YEAR_IN_SECONDS) return plural(Math.round(s / DAY_IN_SECONDS), "day");
+    if (s < YEAR_IN_SECONDS)
+      return plural(Math.round(s / DAY_IN_SECONDS), "day");
     return `${(s / YEAR_IN_SECONDS).toFixed(1)} years`;
   }
 
@@ -47,8 +48,12 @@ class Paste {
   get createdAtText() {
     if (!this.created_at) return "—";
     const text = String(this.created_at);
-    const iso = SQLITE_UTC_TEXT.test(text) ? `${text.replace(" ", "T")}Z` : text;
-    return new Date(iso).toLocaleString("en-US", { timeZone: "America/Toronto" });
+    const iso = SQLITE_UTC_TEXT.test(text)
+      ? `${text.replace(" ", "T")}Z`
+      : text;
+    return new Date(iso).toLocaleString("en-US", {
+      timeZone: "America/Toronto",
+    });
   }
 }
 

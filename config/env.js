@@ -6,13 +6,17 @@ const requirePositiveInt = (name, fallback, max = Number.MAX_SAFE_INTEGER) => {
 
   if (!Number.isSafeInteger(parsed) || parsed <= 0 || parsed > max) {
     throw new Error(
-      `Invalid configuration: ${name}="${raw}" must be a positive integer no greater than ${max}`
+      `Invalid configuration: ${name}="${raw}" must be a positive integer no greater than ${max}`,
     );
   }
   return parsed;
 };
 
-const requireNonNegativeInt = (name, fallback, max = Number.MAX_SAFE_INTEGER) => {
+const requireNonNegativeInt = (
+  name,
+  fallback,
+  max = Number.MAX_SAFE_INTEGER,
+) => {
   const raw = process.env[name];
   if (raw === undefined || raw === "") return fallback;
 
@@ -20,7 +24,7 @@ const requireNonNegativeInt = (name, fallback, max = Number.MAX_SAFE_INTEGER) =>
 
   if (!Number.isSafeInteger(parsed) || parsed > max) {
     throw new Error(
-      `Invalid configuration: ${name}="${raw}" must be a whole number from 0 to ${max}`
+      `Invalid configuration: ${name}="${raw}" must be a whole number from 0 to ${max}`,
     );
   }
   return parsed;
@@ -33,7 +37,7 @@ const requireString = (name, fallback) => {
   const trimmed = raw.trim();
   if (!trimmed) {
     throw new Error(
-      `Invalid configuration: ${name} must be a non-empty string`
+      `Invalid configuration: ${name} must be a non-empty string`,
     );
   }
   return trimmed;
@@ -44,10 +48,15 @@ const requireEnvString = (name, hint = "") => {
   if (!s) {
     const extra = hint ? ` ${hint}` : "";
     throw new Error(
-      `${name} must be set in your environment (e.g. in .env).${extra}`
+      `${name} must be set in your environment (e.g. in .env).${extra}`,
     );
   }
   return s;
 };
 
-module.exports = { requirePositiveInt, requireNonNegativeInt, requireString, requireEnvString };
+module.exports = {
+  requirePositiveInt,
+  requireNonNegativeInt,
+  requireString,
+  requireEnvString,
+};

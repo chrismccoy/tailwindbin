@@ -15,7 +15,9 @@ const UGC_REL = "nofollow ugc noopener noreferrer";
 const formTokenFrom = (html) => /name="_csrf" value="([^"]+)"/.exec(html)[1];
 
 const relsOf = (html) =>
-  [...new JSDOM(html).window.document.querySelectorAll("a, area")].map((el) => el.getAttribute("rel"));
+  [...new JSDOM(html).window.document.querySelectorAll("a, area")].map((el) =>
+    el.getAttribute("rel"),
+  );
 
 before(() => ready);
 after(() => db.destroy());
@@ -40,14 +42,20 @@ test("share, raw, preview and share 404 URLs send X-Robots-Tag: noindex, nofollo
 test("creating a paste redirects with X-Robots-Tag: noindex, nofollow", async () => {
   const agent = request.agent(app);
   const token = formTokenFrom((await agent.get("/")).text);
-  const res = await agent.post("/tailwind/create").type("form").send({ _csrf: token, content: "<p>x</p>" });
+  const res = await agent
+    .post("/tailwind/create")
+    .type("form")
+    .send({ _csrf: token, content: "<p>x</p>" });
   assert.strictEqual(res.status, 302);
   assert.strictEqual(res.headers["x-robots-tag"], "noindex, nofollow");
 });
 
 test("show page, error page and preview carry the robots meta tag", async () => {
   const paste = await pasteService.createPaste("<p>hi</p>");
-  for (const url of [`/tailwind/${paste.key}`, `/tailwind/${paste.key}/preview`]) {
+  for (const url of [
+    `/tailwind/${paste.key}`,
+    `/tailwind/${paste.key}/preview`,
+  ]) {
     const res = await request(app).get(url);
     assert.match(res.text, SHARE_ROBOTS_META, url);
   }
@@ -74,7 +82,10 @@ test("admin pages send no-store, noindex and the robots meta tag", async () => {
 
   const agent = request.agent(app);
   const token = formTokenFrom((await agent.get("/admin/login")).text);
-  await agent.post("/admin/login").type("form").send({ _csrf: token, username: "admin", password: "pw" });
+  await agent
+    .post("/admin/login")
+    .type("form")
+    .send({ _csrf: token, username: "admin", password: "pw" });
   const dashboard = await agent.get("/admin");
   assert.strictEqual(dashboard.status, 200);
   assert.strictEqual(dashboard.headers["cache-control"], "no-store");
@@ -84,7 +95,7 @@ test("admin pages send no-store, noindex and the robots meta tag", async () => {
 
 test("preview links get rel nofollow ugc noopener noreferrer", async () => {
   const paste = await pasteService.createPaste(
-    '<a href="https://spam.example">a</a><a rel="author" href="https://b.example">b</a>'
+    '<a href="https://spam.example">a</a><a rel="author" href="https://b.example">b</a>',
   );
   const res = await request(app).get(`/tailwind/${paste.key}/preview`);
   assert.deepStrictEqual(relsOf(res.text), [UGC_REL, `author ${UGC_REL}`]);
@@ -96,10 +107,14 @@ test("nofollowLinks merges rel without duplicates and leaves non-link markup alo
     ["<A HREF=x REL=NOFOLLOW>x</A>", ["NOFOLLOW ugc noopener noreferrer"]],
     ["<a rel href=y>y</a>", [UGC_REL]],
     [`<a rel='me "x"' title="1>2">z</a>`, [`me "x" ${UGC_REL}`]],
-    ['<a href=x rel="ugc" rel="other">x</a>', ["ugc nofollow noopener noreferrer"]],
+    [
+      '<a href=x rel="ugc" rel="other">x</a>',
+      ["ugc nofollow noopener noreferrer"],
+    ],
     ['<map><area href="/m"></map><a/>', [UGC_REL, UGC_REL]],
   ];
-  for (const [html, rels] of cases) assert.deepStrictEqual(relsOf(nofollowLinks(html)), rels, html);
+  for (const [html, rels] of cases)
+    assert.deepStrictEqual(relsOf(nofollowLinks(html)), rels, html);
 
   for (const html of [
     '<div title="<a href=z>">t</div>',

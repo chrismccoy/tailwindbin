@@ -4,7 +4,8 @@ const { test } = require("node:test");
 const assert = require("node:assert");
 const { JSDOM, VirtualConsole } = require("jsdom");
 
-const read = (name) => fs.readFileSync(path.join(__dirname, "..", "public", "js", name), "utf8");
+const read = (name) =>
+  fs.readFileSync(path.join(__dirname, "..", "public", "js", name), "utf8");
 const ADMIN_JS = read("admin.js");
 const APP_JS = read("app.js");
 
@@ -16,7 +17,12 @@ const row = (id) => `
       <button class="delete-btn text-red-500 hover:bg-red-50" data-id="${id}">Delete</button>
     </div></td></tr>`;
 
-const loadAdmin = ({ rows = [5, 6], count = rows.length, url = "http://localhost/admin", fetchStub }) => {
+const loadAdmin = ({
+  rows = [5, 6],
+  count = rows.length,
+  url = "http://localhost/admin",
+  fetchStub,
+}) => {
   const errors = [];
   const virtualConsole = new VirtualConsole();
   virtualConsole.on("jsdomError", (e) => errors.push(e.message));
@@ -28,7 +34,7 @@ const loadAdmin = ({ rows = [5, 6], count = rows.length, url = "http://localhost
     <template id="empty-state-tpl"><p>No pastes yet.</p></template>`;
   const dom = new JSDOM(
     `<!doctype html><html><head><meta name="csrf-token" content="tok"></head><body>${body}</body></html>`,
-    { runScripts: "outside-only", url, virtualConsole }
+    { runScripts: "outside-only", url, virtualConsole },
   );
   const { window } = dom;
   window.fetch = async (u, init) => fetchStub(u, init);
@@ -37,7 +43,9 @@ const loadAdmin = ({ rows = [5, 6], count = rows.length, url = "http://localhost
 };
 
 test("admin: a successful delete whose row is gone does not show Error", async () => {
-  const { doc } = loadAdmin({ fetchStub: async () => ({ ok: true, status: 200 }) });
+  const { doc } = loadAdmin({
+    fetchStub: async () => ({ ok: true, status: 200 }),
+  });
   doc.querySelector('tr[data-row-id="5"]').removeAttribute("data-row-id");
   const btn = doc.querySelector('.delete-btn[data-id="5"]');
   btn.click();
@@ -59,11 +67,16 @@ test("admin: deleting the last row on a later page goes back a page instead of '
   btn.click();
   await wait(ROW_FADE_WAIT_MS);
   assert.ok(!doc.body.textContent.includes("No pastes yet."));
-  assert.ok(errors.some((m) => /navigation/i.test(m)), errors.join(" | "));
+  assert.ok(
+    errors.some((m) => /navigation/i.test(m)),
+    errors.join(" | "),
+  );
 });
 
 test("admin: a failed delete drops the confirm styling", async () => {
-  const { doc } = loadAdmin({ fetchStub: async () => ({ ok: false, status: 500 }) });
+  const { doc } = loadAdmin({
+    fetchStub: async () => ({ ok: false, status: 500 }),
+  });
   const btn = doc.querySelector(".delete-btn");
   btn.click();
   btn.click();
@@ -74,7 +87,9 @@ test("admin: a failed delete drops the confirm styling", async () => {
 });
 
 test("admin: a 404 delete removes the row, since the paste is already gone", async () => {
-  const { doc } = loadAdmin({ fetchStub: async () => ({ ok: false, status: 404 }) });
+  const { doc } = loadAdmin({
+    fetchStub: async () => ({ ok: false, status: 404 }),
+  });
   const btn = doc.querySelector('.delete-btn[data-id="5"]');
   btn.click();
   btn.click();
@@ -104,7 +119,7 @@ test("app: an older file read finishing last does not replace a newer selection"
           <button id="tailwind-submit" disabled></button>
         </div>
       </form></body></html>`,
-    { runScripts: "outside-only", url: "http://localhost/" }
+    { runScripts: "outside-only", url: "http://localhost/" },
   );
   const { window } = dom;
   const reads = [];

@@ -1,5 +1,6 @@
 (() => {
-  const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content ?? "";
+  const csrfToken =
+    document.querySelector('meta[name="csrf-token"]')?.content ?? "";
   const ROW_FADE_MS = 200;
 
   const CANCEL_CLASSES =
@@ -64,7 +65,8 @@
   };
 
   const goToPreviousPage = () => {
-    const page = parseInt(new URLSearchParams(location.search).get("page"), 10) || 1;
+    const page =
+      parseInt(new URLSearchParams(location.search).get("page"), 10) || 1;
     location.assign(`/admin?page=${Math.max(1, page - 1)}`);
   };
 

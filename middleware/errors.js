@@ -3,7 +3,8 @@ const { AppError } = require("../lib/errors");
 const ERROR_MAP = {
   400: {
     heading: "Bad Request",
-    message: "The request could not be processed. Please go back and try again.",
+    message:
+      "The request could not be processed. Please go back and try again.",
   },
   403: {
     heading: "Forbidden",

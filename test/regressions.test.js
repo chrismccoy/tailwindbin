@@ -7,9 +7,12 @@ const db = require("../lib/db");
 const pasteService = require("../services/paste");
 
 const formTokenFrom = (html) => /name="_csrf" value="([^"]+)"/.exec(html)[1];
-const metaTokenFrom = (html) => /name="csrf-token" content="([^"]+)"/.exec(html)[1];
+const metaTokenFrom = (html) =>
+  /name="csrf-token" content="([^"]+)"/.exec(html)[1];
 const cookieFrom = (res, name) =>
-  (res.headers["set-cookie"] || []).map((c) => c.split(";")[0]).find((c) => c.startsWith(`${name}=`));
+  (res.headers["set-cookie"] || [])
+    .map((c) => c.split(";")[0])
+    .find((c) => c.startsWith(`${name}=`));
 
 const signedInAgent = async () => {
   const agent = request.agent(app);
@@ -63,7 +66,10 @@ test("content that grows past the body limit when URL-encoded is still accepted"
   const agent = request.agent(app);
   const token = formTokenFrom((await agent.get("/")).text);
   const content = "<>".repeat(150_000);
-  const res = await agent.post("/tailwind/create").type("form").send({ _csrf: token, content });
+  const res = await agent
+    .post("/tailwind/create")
+    .type("form")
+    .send({ _csrf: token, content });
   assert.strictEqual(res.status, 302);
 });
 
@@ -81,7 +87,10 @@ test("a body the parser rejects as too large is a 413, not a 500", async () => {
 test("POST /tailwind/create with an unparsed (JSON) body is a 422, not a 500", async () => {
   const agent = request.agent(app);
   const token = formTokenFrom((await agent.get("/")).text);
-  const res = await agent.post("/tailwind/create").set("x-csrf-token", token).send({ content: "x" });
+  const res = await agent
+    .post("/tailwind/create")
+    .set("x-csrf-token", token)
+    .send({ content: "x" });
   assert.strictEqual(res.status, 422);
 });
 
@@ -98,14 +107,20 @@ test("POST /tailwind/create with a repeated content field is a 422, not a 500", 
 test("POST /admin/login with an unparsed (JSON) body is a 401, not a 500", async () => {
   const agent = request.agent(app);
   const token = formTokenFrom((await agent.get("/admin/login")).text);
-  const res = await agent.post("/admin/login").set("x-csrf-token", token).send({ username: "x" });
+  const res = await agent
+    .post("/admin/login")
+    .set("x-csrf-token", token)
+    .send({ username: "x" });
   assert.strictEqual(res.status, 401);
 });
 
 test("DELETE /admin/pastes/:id rejects ids with trailing junk and 404s a missing id", async () => {
   const { agent, token } = await signedInAgent();
   const del = (id) =>
-    agent.delete(`/admin/pastes/${id}`).set("x-csrf-token", token).set("Accept", "application/json");
+    agent
+      .delete(`/admin/pastes/${id}`)
+      .set("x-csrf-token", token)
+      .set("Accept", "application/json");
   assert.strictEqual((await del("12abc")).status, 400);
   assert.strictEqual((await del("999999")).status, 404);
 });

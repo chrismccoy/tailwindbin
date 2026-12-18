@@ -21,7 +21,11 @@
     tab.addEventListener("click", () => {
       if (tab === activeTab) return;
 
-      activeTab.classList.remove("border-brand-500", "text-brand-600", "bg-brand-50/50");
+      activeTab.classList.remove(
+        "border-brand-500",
+        "text-brand-600",
+        "bg-brand-50/50",
+      );
       activeTab.classList.add("border-transparent", "text-surface-400");
       activePanel.classList.add("hidden");
 
@@ -57,7 +61,10 @@
     if (!file) return;
 
     if (file.size > MAX_BYTES) {
-      showError(uploadError, `File too large (${(file.size / 1000).toFixed(1)} KB). Max is ${MAX_BYTES / 1000} KB.`);
+      showError(
+        uploadError,
+        `File too large (${(file.size / 1000).toFixed(1)} KB). Max is ${MAX_BYTES / 1000} KB.`,
+      );
       return;
     }
 
@@ -79,7 +86,8 @@
     };
 
     reader.onerror = () => {
-      if (reader === currentReader) showError(uploadError, "Could not read file.");
+      if (reader === currentReader)
+        showError(uploadError, "Could not read file.");
     };
     reader.readAsText(file);
   }

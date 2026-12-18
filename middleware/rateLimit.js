@@ -23,9 +23,7 @@ const createRateLimiter = (opts = {}) => {
   const limiter = (req, res, next) => {
     const ip = req.ip;
     const now = Date.now();
-    const timestamps = (hits.get(ip) ?? []).filter(
-      (t) => now - t < windowMs
-    );
+    const timestamps = (hits.get(ip) ?? []).filter((t) => now - t < windowMs);
 
     if (timestamps.length >= max) {
       const waitMs = Math.max(1000, timestamps[0] + windowMs - now);

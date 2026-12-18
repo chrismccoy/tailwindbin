@@ -4,7 +4,10 @@ const { test } = require("node:test");
 const assert = require("node:assert");
 const { JSDOM } = require("jsdom");
 
-const ADMIN_JS = fs.readFileSync(path.join(__dirname, "..", "public", "js", "admin.js"), "utf8");
+const ADMIN_JS = fs.readFileSync(
+  path.join(__dirname, "..", "public", "js", "admin.js"),
+  "utf8",
+);
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -23,7 +26,7 @@ const BODY = `
 const load = (fetchStub) => {
   const dom = new JSDOM(
     `<!doctype html><html><head><meta name="csrf-token" content="tok"></head><body>${BODY}</body></html>`,
-    { runScripts: "outside-only", url: "http://localhost/" }
+    { runScripts: "outside-only", url: "http://localhost/" },
   );
   const { window } = dom;
   const calls = [];
@@ -47,7 +50,10 @@ test("admin: trash all asks 'Delete all N?' and cancels", () => {
 });
 
 test("admin: confirmed trash all empties the page and resets the URL", async () => {
-  const { window, doc, trash, calls } = load(async () => ({ ok: true, status: 204 }));
+  const { window, doc, trash, calls } = load(async () => ({
+    ok: true,
+    status: 204,
+  }));
   window.history.pushState(null, "", "/admin?page=3");
   trash.click();
   trash.click();
@@ -60,11 +66,18 @@ test("admin: confirmed trash all empties the page and resets the URL", async () 
   assert.ok(doc.body.textContent.includes("No pastes yet."));
   assert.strictEqual(doc.getElementById("paste-count").textContent, "0 total");
   assert.strictEqual(doc.getElementById("trashAllBtn"), null);
-  assert.strictEqual(window.location.pathname + window.location.search, "/admin");
+  assert.strictEqual(
+    window.location.pathname + window.location.search,
+    "/admin",
+  );
 });
 
 test("admin: trash all failures say why and keep the rows", async () => {
-  for (const [status, label] of [[401, "Logged out"], [403, "Reload page"], [500, "Error"]]) {
+  for (const [status, label] of [
+    [401, "Logged out"],
+    [403, "Reload page"],
+    [500, "Error"],
+  ]) {
     const { doc, trash } = load(async () => ({ ok: false, status }));
     trash.click();
     trash.click();

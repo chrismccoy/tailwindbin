@@ -5,6 +5,7 @@ A lightweight, self-hosted paste service for sharing and previewing Tailwind sni
 ## Features
 
 ### Creating and sharing pastes
+
 - **Instant preview** see your Tailwind HTML rendered live as soon as you save it, no setup needed
 - **File upload** drag and drop an HTML file onto the page, or click to pick one from your computer
 - **Paste editor** prefer typing? Just paste your code directly into the built-in editor
@@ -16,6 +17,7 @@ A lightweight, self-hosted paste service for sharing and previewing Tailwind sni
 - **Self-cleaning** the app quietly removes expired pastes in the background so you don't have to
 
 ### Admin
+
 - **Admin area** log in at `/admin` with a username and password to manage all pastes in one place
 - **Paste list** see every paste at a glance with key details, browsable across multiple pages
 - **Delete pastes** remove any paste right from the list; a quick two-click confirmation stops accidental deletions

@@ -2,9 +2,6 @@ const db = require("../lib/db");
 
 const TABLE = "tailwinds";
 
-
-
-
 const findByKey = (key) => db(TABLE).where("key", key).first();
 
 const insert = async (data) => {
@@ -43,4 +40,12 @@ const countAll = async () => {
   return Number(count);
 };
 
-module.exports = { findByKey, insert, deleteById, deleteAll, deleteExpired, findAll, countAll };
+module.exports = {
+  findByKey,
+  insert,
+  deleteById,
+  deleteAll,
+  deleteExpired,
+  findAll,
+  countAll,
+};

@@ -17,7 +17,8 @@ const { requirePositiveInt } = require("../config/env");
 const knexfile = require("../knexfile");
 
 const flush = async () => {
-  for (let i = 0; i < 5; i++) await new Promise((resolve) => setImmediate(resolve));
+  for (let i = 0; i < 5; i++)
+    await new Promise((resolve) => setImmediate(resolve));
 };
 
 before(() => ready);
@@ -34,16 +35,27 @@ test("findAll breaks created_at ties by id, newest first", async () => {
   const created_at = "2026-01-01 00:00:00";
   const expires_at = Date.now() + 1e6;
   await db("tailwinds").insert(
-    ["tie00001", "tie00002", "tie00003"].map((key) => ({ key, content: "x", expires_at, created_at }))
+    ["tie00001", "tie00002", "tie00003"].map((key) => ({
+      key,
+      content: "x",
+      expires_at,
+      created_at,
+    })),
   );
   const ids = (await repo.findAll(1, 3)).map((r) => r.id);
-  assert.deepStrictEqual(ids, [...ids].sort((a, b) => b - a));
+  assert.deepStrictEqual(
+    ids,
+    [...ids].sort((a, b) => b - a),
+  );
 });
 
 test("createPaste stores content exactly as given, surrounding whitespace included", async () => {
   const content = "  <p>x</p>\n";
   const paste = await pasteService.createPaste(content);
-  assert.strictEqual((await pasteService.findByKey(paste.key)).content, content);
+  assert.strictEqual(
+    (await pasteService.findByKey(paste.key)).content,
+    content,
+  );
 });
 
 test("createPaste rejects non-string content with a ValidationError", async () => {
@@ -59,7 +71,8 @@ test("createdAtText reads SQLite's UTC timestamp text as UTC", () => {
 });
 
 test("ttlText uses singular units for a value of one", () => {
-  const at = (ms) => new Paste({ content: "", expires_at: Date.now() + ms }).ttlText;
+  const at = (ms) =>
+    new Paste({ content: "", expires_at: Date.now() + ms }).ttlText;
   assert.strictEqual(at(65 * 1000), "1 minute");
   assert.strictEqual(at(61 * 60 * 1000), "1 hour");
 });
@@ -69,7 +82,9 @@ test("RateLimitError says '1 minute', not '1 minutes'", () => {
 });
 
 test("injectTailwind ignores a <head> tag inside an HTML comment", () => {
-  const out = injectTailwind("<!-- <head> --><html><head><title>t</title></head></html>");
+  const out = injectTailwind(
+    "<!-- <head> --><html><head><title>t</title></head></html>",
+  );
   assert.ok(out.startsWith('<!-- <head> --><html><head>\n<script src="'), out);
 });
 
@@ -130,8 +145,11 @@ test("knexfile reads DB_PATH from .env, so the knex CLI migrates the app's datab
   delete env.DB_PATH;
   const out = execFileSync(
     process.execPath,
-    ["-e", `console.log(require(${JSON.stringify(require.resolve("../knexfile"))}).connection.filename)`],
-    { cwd: dir, env, encoding: "utf8" }
+    [
+      "-e",
+      `console.log(require(${JSON.stringify(require.resolve("../knexfile"))}).connection.filename)`,
+    ],
+    { cwd: dir, env, encoding: "utf8" },
   );
   assert.strictEqual(out.trim().split("\n").pop(), target);
 });
@@ -139,11 +157,15 @@ test("knexfile reads DB_PATH from .env, so the knex CLI migrates the app's datab
 test("knexfile afterCreate passes a failing PRAGMA's error to done", () => {
   const conn = {
     serialize: (fn) => fn(),
-    run: (sql, cb) => cb && cb(sql.includes("journal_mode") ? new Error("locked") : null),
+    run: (sql, cb) =>
+      cb && cb(sql.includes("journal_mode") ? new Error("locked") : null),
   };
   let result = "not called";
   knexfile.pool.afterCreate(conn, (err) => (result = err));
-  assert.ok(result instanceof Error && result.message === "locked", String(result));
+  assert.ok(
+    result instanceof Error && result.message === "locked",
+    String(result),
+  );
 });
 
 test("closeHttpServer rejects on a close error and closes idle keep-alive sockets", async () => {
@@ -222,30 +244,36 @@ test("the knex session store round-trips, destroys and expires sessions", async 
   const store = new KnexSessionStore({ db });
   const call = (method, ...args) =>
     new Promise((resolve, reject) =>
-      store[method](...args, (err, value) => (err ? reject(err) : resolve(value)))
+      store[method](...args, (err, value) =>
+        err ? reject(err) : resolve(value),
+      ),
     );
   await call("set", "s1", { cookie: { expires: null }, isAdmin: true });
   const other = new KnexSessionStore({ db });
   const loaded = await new Promise((resolve, reject) =>
-    other.get("s1", (err, value) => (err ? reject(err) : resolve(value)))
+    other.get("s1", (err, value) => (err ? reject(err) : resolve(value))),
   );
   assert.strictEqual(loaded.isAdmin, true);
   await call("destroy", "s1");
   assert.strictEqual(await call("get", "s1"), null);
-  await call("set", "s2", { cookie: { expires: new Date(Date.now() - 1000).toISOString() } });
+  await call("set", "s2", {
+    cookie: { expires: new Date(Date.now() - 1000).toISOString() },
+  });
   assert.strictEqual(await call("get", "s2"), null);
 });
 
 test("POST /admin/logout passes a session destroy error to next()", () => {
   const router = require("../routes/admin");
-  const layer = router.stack.find((l) => l.route?.path === "/admin/logout" && l.route.methods.post);
+  const layer = router.stack.find(
+    (l) => l.route?.path === "/admin/logout" && l.route.methods.post,
+  );
   const handle = layer.route.stack.at(-1).handle;
   let forwarded;
   let redirected = false;
   handle(
     { session: { destroy: (cb) => cb(new Error("store down")) } },
     { redirect: () => (redirected = true) },
-    (err) => (forwarded = err)
+    (err) => (forwarded = err),
   );
   assert.ok(forwarded instanceof Error);
   assert.strictEqual(redirected, false);
